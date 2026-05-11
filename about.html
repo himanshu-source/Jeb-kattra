@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About — Jeb Kattra</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810;
+    --bg2: #080d18;
+    --panel: rgba(10,18,40,0.85);
+    --border: rgba(0,212,255,0.18);
+    --accent: #00d4ff;
+    --accent2: #ff3cac;
+    --accent3: #7b2fff;
+    --green: #39ff14;
+    --text: #c8d8f0;
+    --text-dim: #5a7090;
+    --white: #eaf4ff;
+    --glow: 0 0 24px rgba(0,212,255,0.35);
+    --glow2: 0 0 24px rgba(255,60,172,0.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,212,255,0.05) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 80% 80%, rgba(123,47,255,0.06) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none; z-index: 0;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 68px;
+    background: rgba(5,8,16,0.92);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    gap: 16px;
+  }
+  .nav-logo {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: clamp(16px, 3vw, 22px); color: var(--accent);
+    text-shadow: var(--glow); letter-spacing: 2px;
+    white-space: nowrap; flex-shrink: 0; text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent2); }
+  .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+  .nav-links a {
+    text-decoration: none; color: var(--text-dim);
+    font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    font-size: 15px; letter-spacing: 1px; text-transform: uppercase;
+    padding: 8px 16px; border-radius: 4px; border: 1px solid transparent;
+    transition: all 0.2s; position: relative;
+  }
+  .nav-links a::after {
+    content: ''; position: absolute; bottom: 4px; left: 50%;
+    transform: translateX(-50%); width: 0; height: 2px;
+    background: var(--accent); transition: width 0.2s; border-radius: 2px;
+  }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 60%; }
+  .nav-links a.active { color: var(--accent); border-color: var(--border); background: rgba(0,212,255,0.06); }
+
+  .nav-avatar { display: none; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-avatar.visible { display: flex; }
+  .avatar-circle {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    border: 2px solid var(--accent); box-shadow: var(--glow);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace; font-size: 14px; font-weight: 700; color: #fff;
+  }
+  .avatar-name {
+    font-family: 'Rajdhani', sans-serif; font-weight: 700; font-size: 14px;
+    color: var(--accent); letter-spacing: 1px; text-transform: uppercase;
+    max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .hamburger {
+    display: none; flex-direction: column; gap: 5px;
+    background: none; border: none; cursor: pointer; padding: 8px; flex-shrink: 0;
+  }
+  .hamburger span {
+    display: block; width: 24px; height: 2px; background: var(--accent);
+    border-radius: 2px; transition: all 0.3s; box-shadow: 0 0 6px var(--accent);
+  }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* PAGE */
+  .page-content {
+    position: relative; z-index: 1;
+    padding: 60px 20px;
+    max-width: 1100px; margin: 0 auto;
+  }
+
+  /* PAGE HEADER */
+  .page-header {
+    text-align: center;
+    margin-bottom: 56px;
+    animation: fadeUp 0.6s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(24px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .page-header .tag {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; letter-spacing: 3px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .page-header .tag::before, .page-header .tag::after {
+    content: ''; flex: 1; max-width: 60px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+  }
+  .page-header .tag::after { background: linear-gradient(270deg, transparent, var(--accent)); }
+
+  .page-header h1 {
+    font-family: 'Orbitron', monospace; font-weight: 900;
+    font-size: clamp(36px, 7vw, 72px);
+    color: var(--white);
+    text-shadow: 0 0 40px rgba(0,212,255,0.25);
+    margin-bottom: 8px;
+  }
+  .page-header h1 span { color: var(--accent); }
+
+  .page-header p {
+    font-size: clamp(14px, 2vw, 17px);
+    color: var(--text-dim); letter-spacing: 1px;
+  }
+
+  /* GRID */
+  .about-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+  }
+
+  .acard {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 28px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+    animation: fadeUp 0.6s ease both;
+  }
+  .acard:hover {
+    transform: translateY(-4px);
+    border-color: rgba(0,212,255,0.4);
+  }
+  .acard::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent));
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .acard:hover::before { opacity: 1; }
+
+  .acard.full { grid-column: 1 / -1; }
+  .acard.accent-pink::before { background: linear-gradient(90deg, var(--accent2), var(--accent3)); }
+
+  .acard-icon {
+    font-size: 28px; margin-bottom: 14px;
+    display: block;
+  }
+
+  .acard h2 {
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(13px, 2vw, 16px);
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .acard p {
+    font-size: clamp(13px, 1.8vw, 15px);
+    color: var(--text);
+    line-height: 1.8;
+  }
+
+  /* Rules list */
+  .rules-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .rules-list li {
+    display: flex; align-items: flex-start; gap: 12px;
+    font-size: clamp(13px, 1.8vw, 15px); color: var(--text); line-height: 1.6;
+  }
+  .rule-num {
+    flex-shrink: 0;
+    width: 24px; height: 24px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace; font-size: 11px; font-weight: 700;
+    color: #fff; margin-top: 1px;
+  }
+
+  /* Goals */
+  .goals-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .goals-list li {
+    display: flex; align-items: center; gap: 10px;
+    font-size: clamp(13px, 1.8vw, 15px); color: var(--text); line-height: 1.6;
+  }
+  .goals-list li::before {
+    content: '▶';
+    color: var(--accent); font-size: 10px; flex-shrink: 0;
+  }
+
+  /* Credit bar */
+  .credit-bar {
+    text-align: center;
+    margin-top: 48px;
+    padding: 24px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+  }
+  .credit-bar strong { color: var(--accent); }
+
+  footer {
+    position: relative; z-index: 1;
+    text-align: center; padding: 24px 16px;
+    border-top: 1px solid var(--border);
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; color: var(--text-dim); letter-spacing: 1px;
+    margin-top: 48px;
+  }
+  footer span { color: var(--accent); }
+
+  @media (max-width: 700px) {
+    .navbar { padding: 0 16px; }
+    .hamburger { display: flex; }
+    .nav-links {
+      display: none; position: absolute; top: 68px; left: 0; right: 0;
+      flex-direction: column; background: rgba(5,8,16,0.98);
+      border-bottom: 1px solid var(--border); padding: 12px 0; z-index: 999;
+    }
+    .nav-links.open { display: flex; }
+    .nav-links a { padding: 14px 24px; border-radius: 0; width: 100%; }
+    .nav-links a::after { display: none; }
+    .about-grid { grid-template-columns: 1fr; }
+    .acard.full { grid-column: auto; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-logo" href="index.html">JEB <span>KATTRA</span></a>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html" class="active">About</a></li>
+    <li><a href="feedback.html">Feedback</a></li>
+    <li><a href="install.html">Install</a></li>
+  </ul>
+  <div class="nav-avatar" id="navAvatar">
+    <div class="avatar-circle" id="avatarCircle"></div>
+    <span class="avatar-name" id="avatarName"></span>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="page-header">
+    <div class="tag">// Community Intel</div>
+    <h1>ABOUT <span>US</span></h1>
+    <p>Everything you need to know about the Jeb Kattra universe</p>
+  </div>
+
+  <div class="about-grid">
+
+    <div class="acard" style="animation-delay:0.05s">
+      <span class="acard-icon">👾</span>
+      <h2>What is this Mod?</h2>
+      <p>Among Us mod with 450+ roles and add-ons, 16 custom game modes, and a Custom Team Assigner — the most extensive mod for Among Us. It's completely free, and only the host needs the mod installed for the entire lobby to play.</p>
+    </div>
+
+    <div class="acard accent-pink" style="animation-delay:0.1s">
+      <span class="acard-icon">🎮</span>
+      <h2>My Gaming Story</h2>
+      <p>I'm a passionate gamer since 2012. Gaming is my profession and my life. I love creating fun content, entertaining players, and sharing amazing gaming experiences with the community. My goal is to bring excitement, laughter, and good vibes to everyone who plays.</p>
+    </div>
+
+    <div class="acard full" style="animation-delay:0.15s">
+      <span class="acard-icon">🚀</span>
+      <h2>What is Jeb Kattra Community?</h2>
+      <p>Jeb Kattra Community is where you find exciting content across different Games and Mods on multiple platforms. This isn't just a place to play — it's a place to chat with friends, make new ones, and have a great time together. Daily modded lobbies, exclusive events, and a growing player base.</p>
+    </div>
+
+    <div class="acard" style="animation-delay:0.2s">
+      <span class="acard-icon">📜</span>
+      <h2>Community Rules</h2>
+      <ul class="rules-list">
+        <li><span class="rule-num">1</span> Be respectful to all players at all times.</li>
+        <li><span class="rule-num">2</span> Listen to Staff — their word is final.</li>
+        <li><span class="rule-num">3</span> No self-promotion of any kind.</li>
+        <li><span class="rule-num">4</span> Keep all content appropriate. 🕊️</li>
+      </ul>
+    </div>
+
+    <div class="acard accent-pink" style="animation-delay:0.25s">
+      <span class="acard-icon">🎯</span>
+      <h2>My Goals</h2>
+      <ul class="goals-list">
+        <li>Build a fun and friendly gaming community</li>
+        <li>Entertain players with exciting content</li>
+        <li>Create unforgettable gaming experiences</li>
+        <li>Grow the biggest modded lobby in Among Us</li>
+      </ul>
+    </div>
+
+  </div>
+
+  <div class="credit-bar">
+    This website was officially created by <strong>Himanshu</strong> · also known as <strong>Jeb Kattra</strong>
+  </div>
+</div>
+
+<footer>
+  Built by <span>Himanshu</span> · aka Jeb Kattra · Community &amp; Modded Lobbies
+</footer>
+
+<script>
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  }));
+
+  // Avatar
+  function getAccount() {
+    try { return JSON.parse(sessionStorage.getItem('jk_account_v1')) || null; }
+    catch(e) { return null; }
+  }
+  const acc = getAccount();
+  if (acc) {
+    const el = document.getElementById('navAvatar');
+    document.getElementById('avatarCircle').textContent = acc.gamerTag[0].toUpperCase();
+    document.getElementById('avatarName').textContent   = acc.gamerTag;
+    el.classList.add('visible');
+  }
+</script>
+</body>
+</html>

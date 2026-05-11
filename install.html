@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>How to Install — Jeb Kattra</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050810; --bg2: #080d18;
+    --panel: rgba(10,18,40,0.85);
+    --border: rgba(0,212,255,0.18);
+    --accent: #00d4ff; --accent2: #ff3cac; --accent3: #7b2fff;
+    --green: #39ff14; --text: #c8d8f0; --text-dim: #5a7090; --white: #eaf4ff;
+    --glow: 0 0 24px rgba(0,212,255,0.35);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Rajdhani', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0,212,255,0.05) 0%, transparent 60%),
+                radial-gradient(ellipse 60% 50% at 80% 80%, rgba(123,47,255,0.06) 0%, transparent 60%);
+    pointer-events: none; z-index: 0;
+  }
+  body::after {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px; pointer-events: none; z-index: 0;
+  }
+
+  /* NAVBAR */
+  .navbar {
+    position: sticky; top: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 32px; height: 68px;
+    background: rgba(5,8,16,0.92); border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); gap: 16px;
+  }
+  .nav-logo { font-family: 'Orbitron', monospace; font-weight: 900; font-size: clamp(16px,3vw,22px); color: var(--accent); text-shadow: var(--glow); letter-spacing: 2px; white-space: nowrap; flex-shrink: 0; text-decoration: none; }
+  .nav-logo span { color: var(--accent2); }
+  .nav-links { display: flex; align-items: center; gap: 4px; list-style: none; }
+  .nav-links a { text-decoration: none; color: var(--text-dim); font-family: 'Rajdhani',sans-serif; font-weight: 600; font-size: 15px; letter-spacing: 1px; text-transform: uppercase; padding: 8px 16px; border-radius: 4px; border: 1px solid transparent; transition: all 0.2s; position: relative; }
+  .nav-links a::after { content:''; position:absolute; bottom:4px; left:50%; transform:translateX(-50%); width:0; height:2px; background:var(--accent); transition:width 0.2s; border-radius:2px; }
+  .nav-links a:hover { color: var(--accent); }
+  .nav-links a:hover::after { width: 60%; }
+  .nav-links a.active { color: var(--accent); border-color: var(--border); background: rgba(0,212,255,0.06); }
+  .nav-avatar { display: none; align-items: center; gap: 8px; flex-shrink: 0; }
+  .nav-avatar.visible { display: flex; }
+  .avatar-circle { width:36px; height:36px; border-radius:50%; background:linear-gradient(135deg,var(--accent3),var(--accent)); border:2px solid var(--accent); box-shadow:var(--glow); display:flex; align-items:center; justify-content:center; font-family:'Orbitron',monospace; font-size:14px; font-weight:700; color:#fff; }
+  .avatar-name { font-family:'Rajdhani',sans-serif; font-weight:700; font-size:14px; color:var(--accent); letter-spacing:1px; text-transform:uppercase; max-width:120px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .hamburger { display:none; flex-direction:column; gap:5px; background:none; border:none; cursor:pointer; padding:8px; flex-shrink:0; }
+  .hamburger span { display:block; width:24px; height:2px; background:var(--accent); border-radius:2px; transition:all 0.3s; box-shadow:0 0 6px var(--accent); }
+  .hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+  .hamburger.open span:nth-child(2) { opacity: 0; }
+  .hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+  /* PAGE */
+  .page-content { position:relative; z-index:1; padding:60px 20px; max-width:900px; margin:0 auto; }
+
+  .page-header { text-align:center; margin-bottom:56px; animation: fadeUp 0.6s ease both; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  .page-header .tag { font-family:'Share Tech Mono',monospace; font-size:11px; letter-spacing:3px; text-transform:uppercase; color:var(--accent); margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:8px; }
+  .page-header .tag::before,.page-header .tag::after { content:''; flex:1; max-width:60px; height:1px; background:linear-gradient(90deg,transparent,var(--accent)); }
+  .page-header .tag::after { background:linear-gradient(270deg,transparent,var(--accent)); }
+  .page-header h1 { font-family:'Orbitron',monospace; font-weight:900; font-size:clamp(36px,7vw,64px); color:var(--white); text-shadow:0 0 40px rgba(0,212,255,0.25); margin-bottom:8px; }
+  .page-header h1 span { color:var(--accent); }
+  .page-header p { font-size:clamp(14px,2vw,17px); color:var(--text-dim); letter-spacing:1px; }
+
+  /* INSTALL CARD */
+  .install-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 40px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 28px;
+    animation: fadeUp 0.7s ease both;
+    position: relative;
+    overflow: hidden;
+  }
+  .install-card::before {
+    content: '';
+    position: absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--accent3), var(--accent), var(--accent2));
+  }
+  .install-card p { font-size: clamp(14px,2.2vw,17px); color: var(--text); line-height: 1.85; max-width: 560px; }
+  .install-card p strong { color: var(--accent); }
+
+  .note-box {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 8px;
+    padding: 16px 24px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px; color: var(--accent); letter-spacing: 1px;
+    max-width: 520px; line-height: 1.7;
+  }
+
+  .watch-wrap { position: relative; display: inline-flex; }
+  .watch-btn {
+    display: inline-flex; align-items: center; gap: 14px;
+    background: linear-gradient(135deg, var(--accent3), var(--accent));
+    color: #fff; border: none;
+    padding: clamp(16px,2.5vw,20px) clamp(36px,6vw,64px);
+    font-family: 'Orbitron', monospace;
+    font-size: clamp(14px,2.5vw,18px); font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    cursor: pointer;
+    clip-path: polygon(12px 0%, 100% 0%, calc(100% - 12px) 100%, 0% 100%);
+    transition: all 0.25s;
+    box-shadow: 0 0 30px rgba(0,212,255,0.4), 0 0 60px rgba(123,47,255,0.2);
+  }
+  .watch-btn:hover { transform: translateY(-3px); box-shadow: 0 0 50px rgba(0,212,255,0.6), 0 0 80px rgba(123,47,255,0.4); }
+  .play-icon { width:36px; height:36px; background:rgba(255,255,255,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+
+  .pulse-ring { position:absolute; inset:-4px; border-radius:8px; border:2px solid rgba(0,212,255,0.4); animation:pulse 2s ease-out infinite; pointer-events:none; }
+  @keyframes pulse { 0%{transform:scale(1);opacity:0.7} 100%{transform:scale(1.1);opacity:0} }
+
+  /* POPUPS */
+  .popup-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:2000; align-items:center; justify-content:center; padding:16px; backdrop-filter:blur(4px); }
+  .popup-overlay.show { display:flex; }
+  .popup-card {
+    background:var(--bg2); border:1px solid var(--border); border-radius:12px;
+    width:min(100%,440px); padding:40px 36px;
+    position:relative; box-shadow:0 0 80px rgba(0,212,255,0.15), 0 0 120px rgba(123,47,255,0.1);
+    animation: popIn 0.35s cubic-bezier(0.34,1.4,0.64,1) both;
+  }
+  @keyframes popIn { from{opacity:0;transform:scale(0.88) translateY(20px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .popup-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,var(--accent3),var(--accent),var(--accent2)); border-radius:12px 12px 0 0; }
+  .popup-icon { font-size:40px; text-align:center; margin-bottom:16px; }
+  .popup-title { font-family:'Orbitron',monospace; font-size:clamp(16px,3vw,20px); font-weight:700; color:var(--white); text-align:center; margin-bottom:8px; letter-spacing:1px; }
+  .popup-subtitle { font-size:14px; color:var(--text-dim); text-align:center; margin-bottom:24px; line-height:1.6; }
+  .popup-btn { width:100%; padding:14px; background:linear-gradient(135deg,var(--accent3),var(--accent)); color:#fff; border:none; border-radius:6px; font-family:'Orbitron',monospace; font-size:14px; font-weight:700; letter-spacing:2px; text-transform:uppercase; cursor:pointer; transition:all 0.25s; box-shadow:0 0 20px rgba(0,212,255,0.3); }
+  .popup-btn:hover { opacity:0.85; transform:translateY(-1px); }
+  .popup-btn.secondary { background:none; border:1px solid var(--border); color:var(--text-dim); box-shadow:none; margin-top:10px; }
+  .popup-btn.secondary:hover { border-color:var(--accent); color:var(--accent); }
+
+  /* ─────────────────────────────────────────
+     VIDEO UNAVAILABLE ERROR POPUP
+  ───────────────────────────────────────── */
+  #ytErrorPopup .err-modal {
+    background: var(--bg2);
+    border: 1px solid rgba(255,60,60,0.25);
+    border-radius: 10px;
+    width: min(100%, 480px);
+    padding: 0;
+    overflow: hidden;
+    box-shadow: 0 0 60px rgba(255,40,40,0.12), 0 8px 40px rgba(0,0,0,0.8);
+    animation: popIn 0.3s cubic-bezier(0.34,1.3,0.64,1) both;
+    font-family: 'Rajdhani', sans-serif;
+  }
+  #ytErrorPopup .err-modal::before { display: none; }
+
+  /* Error popup — top red bar */
+  .err-topbar {
+    background: linear-gradient(90deg, #c0392b, #e74c3c);
+    padding: 10px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .err-topbar-icon { font-size: 16px; }
+  .err-topbar-text {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px; color: #fff; letter-spacing: 1px; text-transform: uppercase;
+  }
+  .err-topbar-code {
+    margin-left: auto;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 11px; color: rgba(255,255,255,0.6); letter-spacing: 1px;
+  }
+
+  /* Black player-like box */
+  .err-player {
+    background: #000;
+    aspect-ratio: 16/9;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; padding: 28px;
+    border-top: 1px solid #1a0a0a;
+    border-bottom: 1px solid #1a0a0a;
+    position: relative;
+    overflow: hidden;
+  }
+  .err-player::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent, transparent 3px,
+      rgba(255,30,30,0.025) 3px, rgba(255,30,30,0.025) 4px
+    );
+    pointer-events: none;
+  }
+  .err-shield {
+    width: 60px; height: 60px;
+    border: 2px solid rgba(231,76,60,0.5);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .err-shield::before {
+    content: ''; position: absolute; inset: -6px;
+    border: 1px solid rgba(231,76,60,0.2); border-radius: 50%;
+    animation: errPulse 2s ease-out infinite;
+  }
+  @keyframes errPulse { 0%{transform:scale(1);opacity:0.6} 100%{transform:scale(1.4);opacity:0} }
+  .err-shield svg { width: 28px; height: 28px; fill: #e74c3c; }
+  .err-player-title {
+    font-family: 'Orbitron', monospace; font-size: 15px; font-weight: 700;
+    color: #fff; text-align: center; letter-spacing: 1px;
+  }
+  .err-player-msg {
+    font-family: 'Rajdhani', sans-serif; font-size: 14px;
+    color: rgba(200,200,200,0.7); text-align: center; line-height: 1.6; max-width: 340px;
+  }
+  .err-code-badge {
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    color: rgba(231,76,60,0.7); letter-spacing: 2px;
+    border: 1px solid rgba(231,76,60,0.2); border-radius: 4px;
+    padding: 4px 10px; background: rgba(231,76,60,0.06);
+  }
+
+  /* Info row below player */
+  .err-info {
+    padding: 14px 20px 0;
+    border-top: 1px solid rgba(255,60,60,0.1);
+  }
+  .err-info-title {
+    font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600;
+    color: var(--text); margin-bottom: 4px;
+  }
+  .err-info-meta {
+    font-family: 'Share Tech Mono', monospace; font-size: 11px;
+    color: var(--text-dim); display: flex; gap: 12px; align-items: center;
+  }
+  .err-dot { width:3px; height:3px; border-radius:50%; background:var(--text-dim); display:inline-block; }
+
+  /* Button row */
+  .err-btn-row {
+    padding: 16px 20px 20px;
+    display: flex; justify-content: flex-end; gap: 10px;
+  }
+  .err-btn {
+    padding: 9px 22px; border-radius: 4px;
+    font-family: 'Rajdhani', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase;
+    cursor: pointer; border: none; transition: all 0.2s;
+  }
+  .err-btn-primary {
+    background: linear-gradient(135deg, rgba(231,76,60,0.8), rgba(192,57,43,0.9));
+    color: #fff; box-shadow: 0 0 14px rgba(231,76,60,0.3);
+  }
+  .err-btn-primary:hover { transform: translateY(-1px); box-shadow: 0 0 22px rgba(231,76,60,0.5); }
+  .err-btn-ghost {
+    background: transparent; color: var(--text-dim);
+    border: 1px solid var(--border);
+  }
+  .err-btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  footer { position:relative; z-index:1; text-align:center; padding:24px 16px; border-top:1px solid var(--border); font-family:'Share Tech Mono',monospace; font-size:12px; color:var(--text-dim); letter-spacing:1px; margin-top:48px; }
+  footer span { color:var(--accent); }
+
+  @media (max-width:700px) {
+    .navbar { padding:0 16px; }
+    .hamburger { display:flex; }
+    .nav-links { display:none; position:absolute; top:68px; left:0; right:0; flex-direction:column; background:rgba(5,8,16,0.98); border-bottom:1px solid var(--border); padding:12px 0; z-index:999; }
+    .nav-links.open { display:flex; }
+    .nav-links a { padding:14px 24px; border-radius:0; width:100%; }
+    .nav-links a::after { display:none; }
+    .install-card { padding:24px 16px; }
+    .yt-nav-search { display:none; }
+    .yt-chrome-url { font-size:10px; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-logo" href="index.html">JEB <span>KATTRA</span></a>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="feedback.html">Feedback</a></li>
+    <li><a href="install.html" class="active">Install</a></li>
+  </ul>
+  <div class="nav-avatar" id="navAvatar">
+    <div class="avatar-circle" id="avatarCircle"></div>
+    <span class="avatar-name" id="avatarName"></span>
+  </div>
+</nav>
+
+<div class="page-content">
+  <div class="page-header">
+    <div class="tag">// Mod Setup Guide</div>
+    <h1>HOW TO <span>INSTALL</span></h1>
+    <p>Get the mod running in minutes — watch the full guide</p>
+  </div>
+
+  <div class="install-card">
+    <p>
+      Watch the full installation video to get started.
+      Only the host needs the mod — your entire lobby can play without installing anything!
+    </p>
+
+    <div class="note-box">
+      ℹ️ The mod is 100% free. No purchases, no subscriptions. Host once, play together.
+    </div>
+
+    <div class="watch-wrap">
+      <div class="pulse-ring"></div>
+      <button class="watch-btn" id="watchBtn">
+        <div class="play-icon">▶</div>
+        WATCH TUTORIAL
+      </button>
+    </div>
+
+    <p style="font-size:13px; color:var(--text-dim);">
+      Need help? Contact the host on <strong style="color:var(--accent)">Discord</strong> or <strong style="color:var(--accent2)">Instagram</strong>.
+    </p>
+  </div>
+</div>
+
+<!-- POPUP — Sign In Required (shown when not logged in) -->
+<div id="signInGatePopup" class="popup-overlay">
+  <div class="popup-card">
+    <div class="popup-icon">🔒</div>
+    <h2 class="popup-title">Sign In Required</h2>
+    <p class="popup-subtitle">You need a Jeb Kattra account to watch the tutorial. Sign in on the Home page first!</p>
+    <button class="popup-btn" onclick="window.location.href='index.html'">GO TO HOME →</button>
+    <button class="popup-btn secondary" onclick="document.getElementById('signInGatePopup').classList.remove('show')">CANCEL</button>
+  </div>
+</div>
+
+<!-- VIDEO UNAVAILABLE ERROR POPUP — 100% original, no third-party branding -->
+<div id="ytErrorPopup" class="popup-overlay" onclick="handleYtOverlayClick(event)">
+  <div class="err-modal">
+
+    <!-- Red top bar — looks like a system alert -->
+    <div class="err-topbar">
+      <span class="err-topbar-icon">⛔</span>
+      <span class="err-topbar-text">Playback Blocked</span>
+      <span class="err-topbar-code">ERR · 403 · CDN</span>
+    </div>
+
+    <!-- Black player box with animated error icon -->
+    <div class="err-player">
+      <div class="err-shield">
+        <!-- Original SVG: broken film strip / no-video symbol -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M21 3H3C1.9 3 1 3.9 1 5v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM3 19V5h2v2H3v2h2v2H3v2h2v2H3v2h2v2H3zm18 0h-2v-2h2v-2h-2v-2h2v-2h-2V9h2V7h-2V5h2v14zM7 5h10v14H7V5z"/>
+          <line x1="3" y1="3" x2="21" y2="21" stroke="#e74c3c" stroke-width="2.2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="err-player-title">VIDEO UNAVAILABLE</div>
+      <div class="err-player-msg">
+        This video stream has been temporarily suspended by the content server.
+        The hosting node in your region returned a <strong style="color:#e74c3c">403 Access Denied</strong> response.
+        Please try again in 24–48 hours.
+      </div>
+      <div class="err-code-badge">STREAM_BLOCKED · NODE-AS1 · REF: JK-7841-IN</div>
+    </div>
+
+    <!-- Video title info strip -->
+    <div class="err-info">
+      <div class="err-info-title">Jeb Kattra — Full Mod Installation Guide</div>
+      <div class="err-info-meta">
+        <span>12K views</span>
+        <span class="err-dot"></span>
+        <span>6 months ago</span>
+        <span class="err-dot"></span>
+        <span style="color:#e74c3c">● Unavailable</span>
+      </div>
+    </div>
+
+    <!-- Buttons -->
+    <div class="err-btn-row">
+      <button class="err-btn err-btn-ghost" onclick="document.getElementById('ytErrorPopup').classList.remove('show')">DISMISS</button>
+      <button class="err-btn err-btn-primary" onclick="document.getElementById('ytErrorPopup').classList.remove('show')">TRY LATER</button>
+    </div>
+
+  </div>
+</div>
+
+<footer>
+  Built by <span>Himanshu</span> · aka Jeb Kattra · Community &amp; Modded Lobbies
+</footer>
+
+<script>
+  const VIDEO_URL = "https://youtube.com/@yourchannel";
+
+  // ── Navbar ──
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('open');
+    navLinks.classList.toggle('open');
+  });
+  navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+    hamburger.classList.remove('open');
+    navLinks.classList.remove('open');
+  }));
+
+  // ── Account ──
+  function getAccount() {
+    try { return JSON.parse(sessionStorage.getItem('jk_account_v1')) || null; }
+    catch(e) { return null; }
+  }
+  const acc = getAccount();
+  if (acc) {
+    const el = document.getElementById('navAvatar');
+    document.getElementById('avatarCircle').textContent = acc.gamerTag[0].toUpperCase();
+    document.getElementById('avatarName').textContent   = acc.gamerTag;
+    el.classList.add('visible');
+  }
+
+  // ── Watch button ──
+  document.getElementById('watchBtn').addEventListener('click', () => {
+    const account = getAccount();
+    if (!account) {
+      document.getElementById('signInGatePopup').classList.add('show');
+    } else {
+      // Show video unavailable error popup
+      document.getElementById('ytErrorPopup').classList.add('show');
+    }
+  });
+
+  // Close yt popup when clicking outside the modal card
+  function handleYtOverlayClick(e) {
+    if (e.target === document.getElementById('ytErrorPopup')) {
+      document.getElementById('ytErrorPopup').classList.remove('show');
+    }
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feedback — Jeb Kattra</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#050810; --bg2:#080d18;
+    --panel:rgba(10,18,40,0.85);
+    --border:rgba(0,212,255,0.18);
+    --accent:#00d4ff; --accent2:#ff3cac; --accent3:#7b2fff;
+    --green:#39ff14; --text:#c8d8f0; --text-dim:#5a7090; --white:#eaf4ff;
+    --glow:0 0 24px rgba(0,212,255,0.35);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 60% at 20% 10%,rgba(0,212,255,0.05) 0%,transparent 60%),radial-gradient(ellipse 60% 50% at 80% 80%,rgba(123,47,255,0.06) 0%,transparent 60%);pointer-events:none;z-index:0;}
+  body::after{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:60px 60px;pointer-events:none;z-index:0;}
+
+  /* NAVBAR */
+  .navbar{position:sticky;top:0;z-index:1000;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:68px;background:rgba(5,8,16,0.92);border-bottom:1px solid var(--border);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);gap:16px;}
+  .nav-logo{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(16px,3vw,22px);color:var(--accent);text-shadow:var(--glow);letter-spacing:2px;white-space:nowrap;flex-shrink:0;text-decoration:none;}
+  .nav-logo span{color:var(--accent2);}
+  .nav-links{display:flex;align-items:center;gap:4px;list-style:none;}
+  .nav-links a{text-decoration:none;color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-weight:600;font-size:15px;letter-spacing:1px;text-transform:uppercase;padding:8px 16px;border-radius:4px;border:1px solid transparent;transition:all 0.2s;position:relative;}
+  .nav-links a::after{content:'';position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:0;height:2px;background:var(--accent);transition:width 0.2s;border-radius:2px;}
+  .nav-links a:hover{color:var(--accent);}
+  .nav-links a:hover::after{width:60%;}
+  .nav-links a.active{color:var(--accent);border-color:var(--border);background:rgba(0,212,255,0.06);}
+  .nav-avatar{display:none;align-items:center;gap:8px;flex-shrink:0;}
+  .nav-avatar.visible{display:flex;}
+  .avatar-circle{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent3),var(--accent));border:2px solid var(--accent);box-shadow:var(--glow);display:flex;align-items:center;justify-content:center;font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:#fff;}
+  .avatar-name{font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;color:var(--accent);letter-spacing:1px;text-transform:uppercase;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hamburger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;padding:8px;flex-shrink:0;}
+  .hamburger span{display:block;width:24px;height:2px;background:var(--accent);border-radius:2px;transition:all 0.3s;box-shadow:0 0 6px var(--accent);}
+  .hamburger.open span:nth-child(1){transform:translateY(7px) rotate(45deg);}
+  .hamburger.open span:nth-child(2){opacity:0;}
+  .hamburger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg);}
+
+  /* PAGE */
+  .page-content{position:relative;z-index:1;padding:60px 20px;max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:28px;}
+
+  .page-header{text-align:center;margin-bottom:28px;animation:fadeUp 0.6s ease both;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+  .page-header .tag{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--accent);margin-bottom:12px;display:flex;align-items:center;justify-content:center;gap:8px;}
+  .page-header .tag::before,.page-header .tag::after{content:'';flex:1;max-width:60px;height:1px;background:linear-gradient(90deg,transparent,var(--accent));}
+  .page-header .tag::after{background:linear-gradient(270deg,transparent,var(--accent));}
+  .page-header h1{font-family:'Orbitron',monospace;font-weight:900;font-size:clamp(36px,7vw,64px);color:var(--white);text-shadow:0 0 40px rgba(0,212,255,0.25);margin-bottom:8px;}
+  .page-header h1 span{color:var(--accent);}
+  .page-header p{font-size:clamp(14px,2vw,17px);color:var(--text-dim);letter-spacing:1px;}
+
+  /* FORM CARD */
+  .fcard{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:36px 36px;position:relative;overflow:hidden;animation:fadeUp 0.7s ease both;}
+  .fcard::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent3),var(--accent),var(--accent2));}
+
+  /* form fields */
+  .field-group{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+  .field-group label{font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--accent);}
+
+  input[type="text"], textarea {
+    background: rgba(0,212,255,0.04);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 12px 16px;
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 15px; font-weight: 600;
+    color: var(--white);
+    outline: none;
+    transition: border 0.2s, box-shadow 0.2s;
+    width: 100%;
+    letter-spacing: 0.5px;
+  }
+  input[type="text"]::placeholder, textarea::placeholder { color: var(--text-dim); }
+  input[type="text"]:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(0,212,255,0.1); }
+  textarea { min-height: 110px; resize: vertical; }
+
+  /* Stars */
+  .star-selector{display:flex;gap:4px;flex-direction:row-reverse;justify-content:flex-end;}
+  .star-selector input{display:none;}
+  .star-selector label{font-size:32px;cursor:pointer;color:var(--text-dim);transition:color 0.15s,transform 0.15s;}
+  .star-selector label:hover,.star-selector label:hover~label,.star-selector input:checked~label{color:#f59e0b;}
+  .star-selector label:hover{transform:scale(1.2);}
+
+  /* Type tabs */
+  .type-tabs{display:flex;gap:8px;flex-wrap:wrap;}
+  .type-tab{padding:7px 18px;border-radius:4px;border:1px solid var(--border);background:rgba(0,212,255,0.04);font-family:'Rajdhani',sans-serif;font-size:14px;font-weight:700;color:var(--text-dim);cursor:pointer;letter-spacing:1px;transition:all 0.2s;text-transform:uppercase;}
+  .type-tab.selected,.type-tab:hover{background:linear-gradient(135deg,var(--accent3),var(--accent));color:#fff;border-color:transparent;box-shadow:0 0 14px rgba(0,212,255,0.3);}
+
+  /* Submit */
+  .submit-btn{background:linear-gradient(135deg,var(--accent3),var(--accent));color:#fff;border:none;padding:14px 40px;border-radius:6px;font-family:'Orbitron',monospace;font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:all 0.25s;box-shadow:0 0 24px rgba(0,212,255,0.3);}
+  .submit-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,212,255,0.5);}
+
+  /* Success */
+  .success-screen{display:none;flex-direction:column;align-items:center;gap:16px;text-align:center;padding:20px 0;}
+  .success-screen.show{display:flex;}
+  .success-icon{font-size:56px;animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1);}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  .success-screen h2{font-family:'Orbitron',monospace;color:var(--accent);font-size:clamp(18px,3vw,24px);}
+  .success-screen p{color:var(--text);font-size:15px;line-height:1.7;max-width:400px;}
+  .submit-another{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:'Orbitron',monospace;font-size:12px;font-weight:700;padding:10px 28px;border-radius:4px;cursor:pointer;transition:all 0.2s;margin-top:8px;letter-spacing:2px;}
+  .submit-another:hover{border-color:var(--accent);color:var(--accent);}
+
+  /* HOST PANEL */
+  .host-panel{display:none;}
+  .host-panel.show{display:block;}
+  .host-panel-header{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px;}
+  .host-panel-header h2{font-family:'Orbitron',monospace;color:var(--accent);font-size:clamp(16px,2.5vw,20px);}
+  .host-stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;}
+  .hstat{flex:1;min-width:90px;background:rgba(0,212,255,0.05);border:1px solid var(--border);border-radius:8px;padding:14px 16px;text-align:center;}
+  .hstat-num{font-family:'Orbitron',monospace;font-size:clamp(24px,4vw,32px);color:var(--accent);text-shadow:var(--glow);line-height:1.1;}
+  .hstat-label{color:var(--text-dim);font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-top:4px;}
+  .filter-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;}
+  .filter-tab{padding:6px 14px;border-radius:4px;border:1px solid var(--border);background:rgba(0,212,255,0.04);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;color:var(--text-dim);cursor:pointer;transition:all 0.2s;letter-spacing:1px;text-transform:uppercase;}
+  .filter-tab.active,.filter-tab:hover{background:linear-gradient(135deg,var(--accent3),var(--accent));color:#fff;border-color:transparent;}
+
+  /* Review card */
+  .review-card{background:rgba(0,212,255,0.04);border:1px solid var(--border);border-radius:8px;padding:20px 22px;margin-bottom:12px;animation:slideIn 0.35s ease;}
+  @keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .review-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:10px;}
+  .reviewer-name{font-family:'Orbitron',monospace;font-weight:700;color:var(--white);font-size:14px;}
+  .review-date{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--text-dim);margin-top:2px;letter-spacing:1px;}
+  .review-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+  .review-stars{font-size:16px;letter-spacing:1px;color:#f59e0b;}
+  .review-type-badge{font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;padding:3px 10px;border-radius:3px;text-transform:uppercase;letter-spacing:1px;}
+  .badge-Feedback{background:rgba(57,255,20,0.1);color:var(--green);}
+  .badge-Complaint{background:rgba(255,60,172,0.1);color:var(--accent2);}
+  .badge-Suggestion{background:rgba(0,212,255,0.1);color:var(--accent);}
+  .review-text{color:var(--text);font-size:14px;line-height:1.7;}
+  .new-badge{display:inline-block;background:var(--accent2);color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:3px;text-transform:uppercase;letter-spacing:1px;margin-left:8px;vertical-align:middle;}
+  .host-reply{margin-top:14px;background:rgba(0,212,255,0.06);border-left:2px solid var(--accent);border-radius:0 8px 8px 0;padding:12px 16px;}
+  .host-reply-label{font-family:'Share Tech Mono',monospace;font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .host-reply-text{color:var(--text);font-size:14px;line-height:1.65;}
+  .card-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;}
+  .reply-toggle{background:none;border:1px solid var(--border);color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;padding:6px 16px;border-radius:4px;cursor:pointer;transition:all 0.2s;letter-spacing:1px;}
+  .reply-toggle:hover{border-color:var(--accent);color:var(--accent);}
+  .delete-btn{background:none;border:1px solid rgba(255,60,172,0.3);color:var(--accent2);font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;padding:6px 14px;border-radius:4px;cursor:pointer;transition:all 0.2s;letter-spacing:1px;}
+  .delete-btn:hover{background:var(--accent2);color:#fff;border-color:var(--accent2);}
+  .reply-form{display:none;margin-top:12px;flex-direction:column;gap:8px;}
+  .reply-form.open{display:flex;}
+  .reply-form textarea{min-height:72px;font-size:14px;}
+  .reply-submit{background:linear-gradient(135deg,var(--accent3),var(--accent));color:#fff;border:none;padding:9px 24px;border-radius:4px;font-family:'Orbitron',monospace;font-size:12px;font-weight:700;cursor:pointer;align-self:flex-start;transition:transform 0.2s,opacity 0.2s;letter-spacing:1px;}
+  .reply-submit:hover{transform:translateY(-1px);opacity:0.9;}
+  .empty-state{text-align:center;color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:14px;padding:40px 0 20px;letter-spacing:1px;}
+
+  /* HOST LOCK BUTTON */
+  .host-access{position:fixed;bottom:20px;right:20px;z-index:50;}
+  .host-access-btn{background:rgba(0,212,255,0.08);color:var(--text-dim);border:1px solid var(--border);width:40px;height:40px;border-radius:50%;font-size:17px;cursor:pointer;transition:all 0.25s;display:flex;align-items:center;justify-content:center;}
+  .host-access-btn:hover,.host-access-btn.active{background:var(--accent);color:var(--bg);border-color:var(--accent);box-shadow:var(--glow);}
+
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);}
+  .modal-overlay.show{display:flex;}
+  .modal-box{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:36px 32px;width:min(90%,380px);display:flex;flex-direction:column;gap:16px;box-shadow:0 0 60px rgba(0,212,255,0.15);position:relative;}
+  .modal-box::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent3),var(--accent));border-radius:12px 12px 0 0;}
+  .modal-box h3{font-family:'Orbitron',monospace;color:var(--white);font-size:18px;font-weight:700;}
+  .modal-box p{color:var(--text-dim);font-size:14px;}
+  .modal-box input[type="password"]{background:rgba(0,212,255,0.05);border:1px solid var(--border);border-radius:6px;padding:12px 16px;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:600;color:var(--white);outline:none;width:100%;letter-spacing:1px;transition:border 0.2s;}
+  .modal-box input:focus{border-color:var(--accent);}
+  .modal-error{color:var(--accent2);font-family:'Share Tech Mono',monospace;font-size:12px;display:none;letter-spacing:1px;}
+  .modal-btns{display:flex;gap:10px;}
+  .modal-confirm{flex:1;background:linear-gradient(135deg,var(--accent3),var(--accent));color:#fff;border:none;padding:12px;border-radius:6px;font-family:'Orbitron',monospace;font-weight:700;font-size:13px;cursor:pointer;letter-spacing:1px;}
+  .modal-cancel{flex:1;background:rgba(0,212,255,0.05);color:var(--text-dim);border:1px solid var(--border);padding:12px;border-radius:6px;font-family:'Rajdhani',sans-serif;font-weight:700;font-size:14px;cursor:pointer;transition:border-color 0.2s;}
+  .modal-cancel:hover{border-color:var(--accent);}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--accent3);color:#fff;padding:12px 28px;border-radius:4px;font-family:'Orbitron',monospace;font-weight:700;font-size:13px;z-index:999;transition:transform 0.4s cubic-bezier(0.34,1.56,0.64,1);box-shadow:0 0 20px rgba(123,47,255,0.5);white-space:nowrap;letter-spacing:1px;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+
+  footer{position:relative;z-index:1;text-align:center;padding:24px 16px;border-top:1px solid var(--border);font-family:'Share Tech Mono',monospace;font-size:12px;color:var(--text-dim);letter-spacing:1px;margin-top:20px;}
+  footer span{color:var(--accent);}
+
+  @media(max-width:700px){
+    .navbar{padding:0 16px;}
+    .hamburger{display:flex;}
+    .nav-links{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:rgba(5,8,16,0.98);border-bottom:1px solid var(--border);padding:12px 0;z-index:999;}
+    .nav-links.open{display:flex;}
+    .nav-links a{padding:14px 24px;border-radius:0;width:100%;}
+    .nav-links a::after{display:none;}
+    .fcard{padding:24px 16px;}
+    .review-top{flex-direction:column;}
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="nav-logo" href="index.html">JEB <span>KATTRA</span></a>
+  <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+    <span></span><span></span><span></span>
+  </button>
+  <ul class="nav-links" id="navLinks">
+    <li><a href="index.html">Home</a></li>
+    <li><a href="about.html">About</a></li>
+    <li><a href="feedback.html" class="active">Feedback</a></li>
+    <li><a href="install.html">Install</a></li>
+  </ul>
+  <div class="nav-avatar" id="navAvatar">
+    <div class="avatar-circle" id="avatarCircle"></div>
+    <span class="avatar-name" id="avatarName"></span>
+  </div>
+</nav>
+
+<div class="page-content">
+
+  <div class="page-header">
+    <div class="tag">// Player Reports</div>
+    <h1>FEED<span>BACK</span></h1>
+    <p>Send your thoughts directly to the host</p>
+  </div>
+
+  <!-- PLAYER FORM CARD -->
+  <div class="fcard" id="playerCard">
+    <div id="formArea">
+      <div class="field-group">
+        <label>Your Name / Username</label>
+        <input type="text" id="reviewName" placeholder="Enter your name or gamer tag" maxlength="40">
+      </div>
+      <div class="field-group">
+        <label>Type</label>
+        <div class="type-tabs">
+          <button class="type-tab selected" data-type="Feedback">👍 Feedback</button>
+          <button class="type-tab" data-type="Complaint">⚠️ Complaint</button>
+          <button class="type-tab" data-type="Suggestion">💡 Suggestion</button>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Your Rating</label>
+        <div class="star-selector">
+          <input type="radio" name="star" id="s5" value="5"><label for="s5">★</label>
+          <input type="radio" name="star" id="s4" value="4"><label for="s4">★</label>
+          <input type="radio" name="star" id="s3" value="3"><label for="s3">★</label>
+          <input type="radio" name="star" id="s2" value="2"><label for="s2">★</label>
+          <input type="radio" name="star" id="s1" value="1"><label for="s1">★</label>
+        </div>
+      </div>
+      <div class="field-group">
+        <label>Your Message</label>
+        <textarea id="reviewText" placeholder="Write your feedback, complaint, or suggestion here..." maxlength="600"></textarea>
+      </div>
+      <button class="submit-btn" id="submitBtn">TRANSMIT →</button>
+    </div>
+
+    <div class="success-screen" id="successScreen">
+      <div class="success-icon">🎉</div>
+      <h2>Message Sent!</h2>
+      <p>Your report has been sent to the host. We'll read it and reply soon! 🕊️</p>
+      <button class="submit-another" id="submitAnother">SUBMIT ANOTHER</button>
+    </div>
+  </div>
+
+  <!-- HOST PANEL -->
+  <div class="fcard host-panel" id="hostPanel">
+    <div class="host-panel-header">
+      <h2>📬 All Submissions</h2>
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="All">All</button>
+        <button class="filter-tab" data-filter="Feedback">👍 Feedback</button>
+        <button class="filter-tab" data-filter="Complaint">⚠️ Complaint</button>
+        <button class="filter-tab" data-filter="Suggestion">💡 Suggestion</button>
+        <button class="filter-tab" data-filter="Unread">🔴 Unread</button>
+      </div>
+    </div>
+    <div class="host-stats">
+      <div class="hstat"><div class="hstat-num" id="statTotal">0</div><div class="hstat-label">Total</div></div>
+      <div class="hstat"><div class="hstat-num" id="statUnread">0</div><div class="hstat-label">Unread</div></div>
+      <div class="hstat"><div class="hstat-num" id="statAvg">—</div><div class="hstat-label">Avg ⭐</div></div>
+      <div class="hstat"><div class="hstat-num" id="statReplied">0</div><div class="hstat-label">Replied</div></div>
+    </div>
+    <div id="hostReviewsList"></div>
+  </div>
+
+</div>
+
+<!-- HOST LOCK -->
+<div class="host-access">
+  <button class="host-access-btn" id="hostAccessBtn" title="Host login">🔒</button>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- HOST MODAL -->
+<div class="modal-overlay" id="hostModal">
+  <div class="modal-box">
+    <h3>🔐 Host Access</h3>
+    <p>Enter your password to view all player submissions.</p>
+    <input type="password" id="hostPassword" placeholder="Password">
+    <div class="modal-error" id="modalError">Wrong password. Try again.</div>
+    <div class="modal-btns">
+      <button class="modal-cancel" id="modalCancel">Cancel</button>
+      <button class="modal-confirm" id="modalConfirm">Enter</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built by <span>Himanshu</span> · aka Jeb Kattra · Community &amp; Modded Lobbies
+</footer>
+
+<script>
+  // ─── CHANGE THIS TO YOUR OWN PASSWORD ───
+  const HOST_PASSWORD = "jebkattra123";
+  const STORAGE_KEY   = "jk_reviews_v2";
+
+  let reviews      = [];
+  let isHostMode   = false;
+  let selectedType = "Feedback";
+  let activeFilter = "All";
+
+  function save() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(reviews)); } catch(e) {} }
+  function load() { try { const d = localStorage.getItem(STORAGE_KEY); reviews = d ? JSON.parse(d) : []; } catch(e) { reviews = []; } }
+
+  function starsHTML(n) { return '★'.repeat(n) + '☆'.repeat(5-n); }
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/\n/g,'<br>');
+  }
+  function typeBadge(type) {
+    const emoji = { Feedback:'👍', Complaint:'⚠️', Suggestion:'💡' };
+    return `<span class="review-type-badge badge-${type}">${emoji[type]||''} ${type}</span>`;
+  }
+
+  function updateStats() {
+    const total   = reviews.length;
+    const unread  = reviews.filter(r=>!r.read).length;
+    const avg     = total ? (reviews.reduce((s,r)=>s+r.stars,0)/total).toFixed(1) : '—';
+    const replied = reviews.filter(r=>r.hostReply).length;
+    document.getElementById('statTotal').textContent   = total;
+    document.getElementById('statUnread').textContent  = unread;
+    document.getElementById('statAvg').textContent     = avg;
+    document.getElementById('statReplied').textContent = replied;
+  }
+
+  function renderHostReviews() {
+    const el = document.getElementById('hostReviewsList');
+    let list = activeFilter === 'All'    ? reviews
+             : activeFilter === 'Unread' ? reviews.filter(r=>!r.read)
+             : reviews.filter(r=>r.type === activeFilter);
+    if (!list.length) {
+      el.innerHTML = `<div class="empty-state">// No ${activeFilter !== 'All' ? activeFilter.toLowerCase()+' ' : ''}submissions yet.</div>`;
+      return;
+    }
+    el.innerHTML = [...list].sort((a,b)=>b.ts-a.ts).map(r => `
+      <div class="review-card" id="rc-${r.id}">
+        <div class="review-top">
+          <div>
+            <div class="reviewer-name">${escHtml(r.name)}${!r.read ? '<span class="new-badge">NEW</span>' : ''}</div>
+            <div class="review-date">${new Date(r.ts).toLocaleString('en-IN',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+          </div>
+          <div class="review-meta">
+            <span class="review-stars">${starsHTML(r.stars)}</span>
+            ${typeBadge(r.type)}
+          </div>
+        </div>
+        <div class="review-text">${escHtml(r.text)}</div>
+        ${r.hostReply ? `<div class="host-reply"><div class="host-reply-label">🎮 Host Reply</div><div class="host-reply-text">${escHtml(r.hostReply)}</div></div>` : ''}
+        <div class="card-actions">
+          <button class="reply-toggle" onclick="toggleReply('${r.id}')">${r.hostReply ? '✏️ Edit Reply' : '💬 Reply'}</button>
+          <button class="delete-btn" onclick="deleteReview('${r.id}')">🗑️ Delete</button>
+        </div>
+        <div class="reply-form" id="rf-${r.id}">
+          <textarea placeholder="Write your reply to ${escHtml(r.name)}..." id="rt-${r.id}">${r.hostReply ? escHtml(r.hostReply) : ''}</textarea>
+          <button class="reply-submit" onclick="saveReply('${r.id}')">Save Reply ✅</button>
+        </div>
+      </div>
+    `).join('');
+    reviews.forEach(r => r.read = true);
+    save(); updateStats();
+  }
+
+  function toggleReply(id) { document.getElementById('rf-'+id)?.classList.toggle('open'); }
+  function saveReply(id) {
+    const rt = document.getElementById('rt-'+id);
+    if (!rt) return;
+    const text = rt.value.trim();
+    if (!text) { showToast('Write something first!'); return; }
+    const idx = reviews.findIndex(r=>r.id===id);
+    if (idx < 0) return;
+    reviews[idx].hostReply = text;
+    save(); renderHostReviews(); showToast('Reply saved! ✅');
+  }
+  function deleteReview(id) {
+    if (!confirm('Delete this submission?')) return;
+    reviews = reviews.filter(r=>r.id!==id);
+    save(); renderHostReviews(); updateStats(); showToast('Deleted 🗑️');
+  }
+
+  // ── SUBMIT ──
+  document.getElementById('submitBtn').addEventListener('click', () => {
+    const name   = document.getElementById('reviewName').value.trim();
+    const text   = document.getElementById('reviewText').value.trim();
+    const starEl = document.querySelector('input[name="star"]:checked');
+    const stars  = starEl ? parseInt(starEl.value) : 0;
+    if (!name)  { showToast('Enter your name! 👤'); return; }
+    if (!stars) { showToast('Pick a star rating! ⭐'); return; }
+    if (!text)  { showToast('Write something! ✍️'); return; }
+    reviews.unshift({ id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), name, text, stars, type: selectedType, ts: Date.now(), hostReply: '', read: false });
+    save();
+    document.getElementById('formArea').style.display = 'none';
+    document.getElementById('successScreen').classList.add('show');
+  });
+
+  document.getElementById('submitAnother').addEventListener('click', () => {
+    document.getElementById('reviewName').value = '';
+    document.getElementById('reviewText').value = '';
+    document.querySelectorAll('input[name="star"]').forEach(s=>s.checked=false);
+    document.querySelectorAll('.type-tab').forEach(b=>b.classList.remove('selected'));
+    document.querySelector('.type-tab[data-type="Feedback"]').classList.add('selected');
+    selectedType = 'Feedback';
+    document.getElementById('formArea').style.display = '';
+    document.getElementById('successScreen').classList.remove('show');
+  });
+
+  // Type tabs
+  document.querySelectorAll('.type-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.type-tab').forEach(b=>b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedType = btn.dataset.type;
+    });
+  });
+
+  // Filter tabs
+  document.querySelectorAll('.filter-tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-tab').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      activeFilter = btn.dataset.filter;
+      renderHostReviews();
+    });
+  });
+
+  // Host login
+  const hostBtn  = document.getElementById('hostAccessBtn');
+  const modal    = document.getElementById('hostModal');
+  const passInp  = document.getElementById('hostPassword');
+  const modalErr = document.getElementById('modalError');
+
+  hostBtn.addEventListener('click', () => {
+    if (isHostMode) {
+      isHostMode = false;
+      hostBtn.classList.remove('active');
+      hostBtn.textContent = '🔒';
+      document.getElementById('hostPanel').classList.remove('show');
+      showToast('Host mode off');
+    } else {
+      passInp.value = ''; modalErr.style.display = 'none';
+      modal.classList.add('show');
+      setTimeout(() => passInp.focus(), 100);
+    }
+  });
+
+  document.getElementById('modalCancel').addEventListener('click', () => modal.classList.remove('show'));
+  modal.addEventListener('click', e => { if (e.target===modal) modal.classList.remove('show'); });
+
+  function confirmHost() {
+    if (passInp.value === HOST_PASSWORD) {
+      isHostMode = true;
+      hostBtn.classList.add('active');
+      hostBtn.textContent = '🔓';
+      modal.classList.remove('show');
+      document.getElementById('hostPanel').classList.add('show');
+      renderHostReviews(); updateStats();
+      showToast('Welcome, Host! 🎮');
+    } else {
+      modalErr.style.display = 'block';
+      passInp.value = ''; passInp.focus();
+    }
+  }
+  document.getElementById('modalConfirm').addEventListener('click', confirmHost);
+  passInp.addEventListener('keydown', e => { if (e.key==='Enter') confirmHost(); });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+  }
+
+  // Navbar
+  const hamburger = document.getElementById('hamburger');
+  const navLinks  = document.getElementById('navLinks');
+  hamburger.addEventListener('click', () => { hamburger.classList.toggle('open'); navLinks.classList.toggle('open'); });
+  navLinks.querySelectorAll('a').forEach(l => l.addEventListener('click', () => { hamburger.classList.remove('open'); navLinks.classList.remove('open'); }));
+
+  // Avatar
+  function getAccount() { try { return JSON.parse(sessionStorage.getItem('jk_account_v1')) || null; } catch(e) { return null; } }
+  const acc = getAccount();
+  if (acc) {
+    document.getElementById('avatarCircle').textContent = acc.gamerTag[0].toUpperCase();
+    document.getElementById('avatarName').textContent   = acc.gamerTag;
+    document.getElementById('navAvatar').classList.add('visible');
+  }
+
+  load();
+</script>
+</body>
+</html>
